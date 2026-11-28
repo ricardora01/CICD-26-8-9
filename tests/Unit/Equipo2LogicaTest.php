@@ -46,6 +46,63 @@ class Equipo2LogicaTest extends TestCase
         $this->assertSame('MXN', $resultado['moneda']);
     }
 
+    public function test_cobra_por_peso_volumetrico_cuando_supera_al_real(): void
+    {
+        // 50x40x30 / 5000 = 12 kg volumétricos contra 1 kg real
+        $resultado = $this->cotizador->cotizar('nacional', 'estandar', [$this->paquete(1.0, 50.0, 40.0, 30.0)]);
+
+        $this->assertSame(12.0, $resultado['paquetes'][0]['peso_volumetrico_kg']);
+        $this->assertSame(12.0, $resultado['paquetes'][0]['peso_cobrable_kg']);
+        // 12 kg x $40.00 = $480.00
+        $this->assertSame(480.0, $resultado['subtotal']);
+    }
+
+    public function test_cobra_por_peso_real_cuando_supera_al_volumetrico(): void
+    {
+        $this->assertSame(5.0, $this->cotizador->pesoCobrable(5.0, 1.2));
+    }
+
+    public function test_aplica_multiplicador_de_cada_servicio(): void
+    {
+        // 2 kg en zona regional ($25.00/kg = 5000 centavos base)
+        $this->assertSame(5000, $this->cotizador->costoPaqueteCentavos(2.0, 'regional', 'estandar'));
+        $this->assertSame(7500, $this->cotizador->costoPaqueteCentavos(2.0, 'regional', 'express'));
+        $this->assertSame(10000, $this->cotizador->costoPaqueteCentavos(2.0, 'regional', 'dia_siguiente'));
+    }
+
+    public function test_aplica_tarifa_distinta_por_zona(): void
+    {
+        $this->assertSame(1500, $this->cotizador->costoPaqueteCentavos(1.0, 'local', 'estandar'));
+        $this->assertSame(2500, $this->cotizador->costoPaqueteCentavos(1.0, 'regional', 'estandar'));
+        $this->assertSame(4000, $this->cotizador->costoPaqueteCentavos(1.0, 'nacional', 'estandar'));
+        $this->assertSame(6000, $this->cotizador->costoPaqueteCentavos(1.0, 'extendida', 'estandar'));
+    }
+
+    public function test_suma_el_costo_de_varios_paquetes(): void
+    {
+        $resultado = $this->cotizador->cotizar('local', 'estandar', [
+            $this->paquete(2.0),
+            $this->paquete(3.0),
+        ]);
+
+        // $30.00 + $45.00 = $75.00; IVA $12.00; total $87.00
+        $this->assertCount(2, $resultado['paquetes']);
+        $this->assertSame([1, 2], array_column($resultado['paquetes'], 'indice'));
+        $this->assertSame(75.0, $resultado['subtotal']);
+        $this->assertSame(87.0, $resultado['total']);
+    }
+
+    public function test_el_cupon_se_descuenta_antes_de_calcular_el_iva(): void
+    {
+        $resultado = $this->cotizador->cotizar('local', 'estandar', [$this->paquete()], 'ENVIO10');
+
+        // $30.00 - 10% = $27.00; IVA sobre $27.00 = $4.32; total $31.32
+        $this->assertSame(10, $resultado['descuento_porcentaje']);
+        $this->assertSame(3.0, $resultado['descuento']);
+        $this->assertSame(4.32, $resultado['iva']);
+        $this->assertSame(31.32, $resultado['total']);
+    }
+
     // =====================================================================
     // Integrante 2 - Valores límite
     // =====================================================================
