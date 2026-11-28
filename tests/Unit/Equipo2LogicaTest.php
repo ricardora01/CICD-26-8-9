@@ -104,18 +104,14 @@ class Equipo2LogicaTest extends TestCase
     }
 
     // =====================================================================
-    // Integrante 2 - Valores límite
+    // Integrante 2 - Valores límite y precisión de cálculos
     // =====================================================================
 
     // =====================================================================
-    // Integrante 3 - Entradas inválidas
+    // Integrante 3 - Entradas inválidas y tipos de datos
     // =====================================================================
 
     // =====================================================================
-    // Integrante 4 - Reglas de negocio y abuso
-    // =====================================================================
-
-    // =====================================================================
-    // Integrante 5 - Robustez y manejo de errores
+    // Integrante 4 - Reglas de negocio, abuso y manejo de errores
     // =====================================================================
 }
