@@ -13,8 +13,10 @@ class Equipo3UnitTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->controller = new Equipo3Controller;
+        $this->controller = new Equipo3Controller();
     }
+
+    // ===== Pruebas de Juan Carlos =====
 
     // Probar que una URL segura devuelve un puntaje de 0 y no tiene indicadores
     public function test_safe_url_scores_zero(): void
@@ -36,5 +38,74 @@ class Equipo3UnitTest extends TestCase
     {
         $result = $this->controller->inspectUrl('https://bit.ly/3xyzabc');
         $this->assertStringContainsString('Acortador', implode(' ', $result['indicators']));
+    }
+
+    // ===== Pruebas de Gael =====
+    
+    // Un host que es una dirección IP se penaliza (+35) y se reporta en los indicadores.
+    public function test_22151173_host_ip_detectado(): void
+    {
+        $result = $this->controller->inspectUrl('http://192.168.0.1');
+        $this->assertContains('El host es una dirección IP', $result['indicators']);
+        $this->assertGreaterThanOrEqual(35, $result['score']);
+    }
+
+    // Una cadena que no es una URL válida devuelve el puntaje máximo de riesgo (100).
+    public function test_22151173_url_invalida_puntaje_100(): void
+    {
+        $result = $this->controller->inspectUrl('esto-no-es-una-url');
+        $this->assertSame(100, $result['score']);
+    }
+
+    // ===== Pruebas de Néstor =====
+
+    // Punycode: mismo largo, etiquetas y guiones; solo cambia xn--, deben diferir 30 puntos
+    public function test_punycode_domain_adds_exactly_30_points(): void
+    {
+        $conPunycode = $this->controller->inspectUrl('https://xn--abc.com');
+        $sinPunycode = $this->controller->inspectUrl('https://ab--abc.com');
+
+        $this->assertSame(30, $conPunycode['score'] - $sinPunycode['score']);
+        $this->assertContains('Dominio punycode)', $conPunycode['indicators']);
+    }
+
+    // Límite de subdominios: la regla es "más de 3", así que 3 etiquetas NO deben sumar
+    public function test_host_with_three_labels_is_not_penalized(): void
+    {
+        $dosEtiquetas  = $this->controller->inspectUrl('https://example.com');
+        $tresEtiquetas = $this->controller->inspectUrl('https://b.example.com');
+
+        $this->assertSame($dosEtiquetas['score'], $tresEtiquetas['score']);
+        $this->assertEmpty($tresEtiquetas['indicators']);
+    }
+
+    // Límite de subdominios: 4 etiquetas ya rebasa la regla y debe sumar 20
+    public function test_host_with_four_labels_adds_20_points(): void
+    {
+        $tresEtiquetas   = $this->controller->inspectUrl('https://b.example.com');
+        $cuatroEtiquetas = $this->controller->inspectUrl('https://a.b.example.com');
+
+        $this->assertSame(20, $cuatroEtiquetas['score'] - $tresEtiquetas['score']);
+        $this->assertContains('Exceso de subdominios (4)', $cuatroEtiquetas['indicators']);
+    }
+
+// ===== Pruebas de Joshua =====
+/** Dataset parametrizado de URLs legítimas (evitar falsos positivos) */
+     public function test_22151238_arroba_antes_del_host(): void
+    {
+        $result = $this->controller->inspectUrl('https://usuario@ejemplo.com');
+        $this->assertSame(25, $result['score']);
+        $this->assertContains(
+            "Carácter '@' antes del host (enmascaramiento)",
+            $result['indicators']
+        );
+    }
+
+    // Puerto no estándar suma 10 y reporta el número de puerto
+    public function test_22151238_puerto_no_estandar(): void
+    {
+        $result = $this->controller->inspectUrl('https://ejemplo.com:8080/');
+        $this->assertSame(10, $result['score']);
+        $this->assertContains('Puerto no estándar: 8080', $result['indicators']);
     }
 }
