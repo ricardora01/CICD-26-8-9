@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class URLanalyzerController extends Controller
+class Equipo3Controller extends Controller
 {
     // Sufijos comunes de sitios maliciosos
     private const SUSPICIOUS_TLDS = [
