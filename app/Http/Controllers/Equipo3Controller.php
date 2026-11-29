@@ -13,19 +13,19 @@ class Equipo3Controller extends Controller
         'click', 'link', 'country', 'download', 'stream', 'review',
     ];
 
-    //Palabras comunes en links de phishing
+    // Palabras comunes en links de phishing
     private const PHISHING_KEYWORDS = [
         'login', 'signin', 'verify', 'verification', 'secure',
         'account', 'update', 'confirm', 'password', 'banking',
         'wallet', 'recovery', 'unlock', 'suspend', 'alert',
     ];
 
-    //Acortadores de links
+    // Acortadores de links
     private const URL_SHORTENERS = [
         'bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly',
         'is.gd', 'buff.ly', 'rebrand.ly', 'cutt.ly', 'shorturl.at',
     ];
-    
+
     public function analyze(Request $request): JsonResponse
     {
         // Se valida que el campo exista, sea un string y no tenga una longitud mayor a 2048
@@ -33,22 +33,22 @@ class Equipo3Controller extends Controller
             'url' => ['required', 'string', 'max:2048'],
         ]);
 
-        # Llamar la funcion InspectUrl con la URL que viene en el campo y asignarla a la variable report
+        // Llamar la funcion InspectUrl con la URL que viene en el campo y asignarla a la variable report
         $report = $this->inspectUrl($validated['url']);
 
-        # Asignar un estado HTTP segun el puntuaje del reporte, 422 no procesable y 200 para OK
+        // Asignar un estado HTTP segun el puntuaje del reporte, 422 no procesable y 200 para OK
         $status = match (true) {
             $report['score'] >= 60 => 422,
             $report['score'] >= 30 => 200,
-            default                => 200,
+            default => 200,
         };
 
-        # Se hace un JSON de respuesta en base a la funcion inspectURL
+        // Se hace un JSON de respuesta en base a la funcion inspectURL
         return response()->json([
-            'success'    => true,
-            'url'        => $validated['url'],
+            'success' => true,
+            'url' => $validated['url'],
             'risk_level' => $this->riskLevel($report['score']),
-            'score'      => $report['score'],
+            'score' => $report['score'],
             'is_malicious' => $report['score'] >= 60,
             'indicators' => $report['indicators'],
         ], $status);
@@ -63,18 +63,18 @@ class Equipo3Controller extends Controller
         $parsed = parse_url($url);
 
         // Evita continuar la evaluacion si la URL no es valida o no esta definida
-        if ($parsed === false || !isset($parsed['host']) || empty($parsed['scheme'])) {
+        if ($parsed === false || ! isset($parsed['host']) || empty($parsed['scheme'])) {
             return [
                 'score' => 100,
                 'indicators' => ['URL inválida o sin esquema/host detectable'],
             ];
         }
 
-        # Separar lo valores del arreglo "parsed" y los normaliza  minisculas
+        // Separar lo valores del arreglo "parsed" y los normaliza  minisculas
         $scheme = strtolower($parsed['scheme']);
-        $host   = strtolower($parsed['host']);
-        $path   = strtolower($parsed['path'] ?? '');
-        $query  = strtolower($parsed['query'] ?? '');
+        $host = strtolower($parsed['host']);
+        $path = strtolower($parsed['path'] ?? '');
+        $query = strtolower($parsed['query'] ?? '');
 
         // Verificar si el protocolo HTTP no es seguro
         if ($scheme !== 'https') {
@@ -92,7 +92,7 @@ class Equipo3Controller extends Controller
         $labels = explode('.', $host);
         if (count($labels) > 3) {
             $score += 20;
-            $indicators[] = 'Exceso de subdominios (' . count($labels) . ')';
+            $indicators[] = 'Exceso de subdominios ('.count($labels).')';
         }
 
         // Al revisar los subdominios, se checa el dominio final y se compara a la lista Suspicious_TLDS
@@ -115,7 +115,7 @@ class Equipo3Controller extends Controller
         }
 
         // Se concatena el path y query en una variable, separadas por un espacio para evitar falsos positivos
-        $haystack = $path . ' ' . $query;
+        $haystack = $path.' '.$query;
         // Buscar palabras de phishing en la variable concatenada (haystack)
         foreach (self::PHISHING_KEYWORDS as $kw) {
             if (str_contains($haystack, $kw)) {
@@ -131,7 +131,7 @@ class Equipo3Controller extends Controller
         }
 
         // Comparar si hay un puerto en la URL, al no ser un puerto comun (80 o 443) se marca.
-        if (isset($parsed['port']) && !in_array($parsed['port'], [80, 443], true)) {
+        if (isset($parsed['port']) && ! in_array($parsed['port'], [80, 443], true)) {
             $score += 10;
             $indicators[] = "Puerto no estándar: {$parsed['port']}";
         }
@@ -162,14 +162,14 @@ class Equipo3Controller extends Controller
     }
 
     // Funcion para indicar el nivel de riesgo en la URL.
-    // match(true) evalua y devuelve el primer valor donde se cumpla la condicion 
+    // match(true) evalua y devuelve el primer valor donde se cumpla la condicion
     private function riskLevel(int $score): string
     {
         return match (true) {
             $score >= 60 => 'high',
             $score >= 30 => 'medium',
-            $score > 0   => 'low',
-            default      => 'undefined',
+            $score > 0 => 'low',
+            default => 'undefined',
         };
     }
 }

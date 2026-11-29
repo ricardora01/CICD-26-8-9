@@ -13,7 +13,7 @@ class Equipo3UnitTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->controller = new Equipo3Controller();
+        $this->controller = new Equipo3Controller;
     }
 
     // Probar que una URL segura devuelve un puntaje de 0 y no tiene indicadores
