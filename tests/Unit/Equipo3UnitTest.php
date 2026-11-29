@@ -88,4 +88,24 @@ class Equipo3UnitTest extends TestCase
         $this->assertSame(20, $cuatroEtiquetas['score'] - $tresEtiquetas['score']);
         $this->assertContains('Exceso de subdominios (4)', $cuatroEtiquetas['indicators']);
     }
+
+// ===== Pruebas de Joshua =====
+/** Dataset parametrizado de URLs legítimas (evitar falsos positivos) */
+     public function test_22151238_arroba_antes_del_host(): void
+    {
+        $result = $this->controller->inspectUrl('https://usuario@ejemplo.com');
+        $this->assertSame(25, $result['score']);
+        $this->assertContains(
+            "Carácter '@' antes del host (enmascaramiento)",
+            $result['indicators']
+        );
+    }
+
+    // Puerto no estándar suma 10 y reporta el número de puerto
+    public function test_22151238_puerto_no_estandar(): void
+    {
+        $result = $this->controller->inspectUrl('https://ejemplo.com:8080/');
+        $this->assertSame(10, $result['score']);
+        $this->assertContains('Puerto no estándar: 8080', $result['indicators']);
+    }
 }
