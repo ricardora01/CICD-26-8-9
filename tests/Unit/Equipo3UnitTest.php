@@ -108,4 +108,46 @@ class Equipo3UnitTest extends TestCase
         $this->assertSame(10, $result['score']);
         $this->assertContains('Puerto no estándar: 8080', $result['indicators']);
     }
+
+    // ===== Pruebas de Victor Emiliano =====
+
+    // Palabra sospechosa detectada en los parámetros de consulta (+8 puntos) y se reporta en los indicadores.
+    public function test_phishing_keyword_in_query_adds_8_points(): void
+    {
+        $result = $this->controller->inspectUrl(
+            'https://example.com/?action=verify'
+        );
+
+        $this->assertSame(8, $result['score']);
+        $this->assertContains(
+            "Palabra sensible en la ruta: 'verify'",
+            $result['indicators']
+        );
+    }
+
+    // Cantidad de parámetros en la consulta sospechosa detectada (+10 puntos) y se reporta en los indicadores.
+    public function test_six_query_parameters_add_10_points(): void
+    {
+        $result = $this->controller->inspectUrl(
+            'https://example.com/?a=1&b=2&c=3&d=4&e=5&f=6'
+        );
+
+        $this->assertSame(10, $result['score']);
+        $this->assertContains(
+            'Exceso de parámetros en query (6)',
+            $result['indicators']
+        );
+    }
+
+    // Aunque se acumulen muchos indicadores, el resultado nunca supera el puntaje máximo de riesgo (100).
+    public function test_score_is_limited_to_100(): void
+    {
+        $result = $this->controller->inspectUrl(
+            'http://192.168.0.1.a.b-c-d.xyz:8080/login/verify/account/password?x=1&y=2&z=3&a=4&b=5&c=6'
+        );
+
+        $this->assertSame(100, $result['score']);
+        $this->assertLessThanOrEqual(100, $result['score']);
+    }
+
 }
