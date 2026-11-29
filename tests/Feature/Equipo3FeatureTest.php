@@ -6,6 +6,8 @@ use Tests\TestCase;
 
 class Equipo3FeatureTest extends TestCase
 {
+    // ===== Pruebas de Juan Carlos =====
+    
     // Probar que el endpoint requiere un parámetro 'url' y devuelve un error 422 si no se proporciona
     public function test_endpoint_requires_url(): void
     {
@@ -24,11 +26,28 @@ class Equipo3FeatureTest extends TestCase
             ->assertJsonFragment(['is_malicious' => true, 'risk_level' => 'high']);
     }
 
+    // ===== Pruebas de Gael =====
 
-    // ===== Néstor Rangel Reyes (22151140) - Valores límite =====
+    // Uso correcto: una URL segura responde 200 y no se marca como maliciosa.
+    public function test_22151173_url_segura_responde_200(): void
+    {
+        $this->postJson('/api/url-analysis', ['url' => 'https://www.google.com'])
+            ->assertStatus(200)
+            ->assertJsonPath('is_malicious', false);
+    }
 
-    // Límite máximo (max:2048): exactamente 2048 caracteres se acepta y se analiza
-    public function test_url_with_2048_characters_is_accepted(): void
+    // Valor límite: una url de más de 2048 caracteres se rechaza por validación (422).
+    public function test_22151173_url_demasiado_larga_422(): void
+    {
+        $this->postJson('/api/url-analysis', ['url' => 'https://a.com/' . str_repeat('a', 2100)])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('url');
+    }
+
+    // ===== Pruebas de Néstor =====
+
+    // Límite máximo (max:2048): exactamente 2048 caracteres todavía se acepta y se analiza
+    public function test_url_with_exactly_2048_characters_is_accepted(): void
     {
         $url = 'https://example.com/' . str_repeat('a', 2028);
         $this->assertSame(2048, strlen($url));
@@ -41,22 +60,20 @@ class Equipo3FeatureTest extends TestCase
             ->assertJsonPath('is_malicious', false);
     }
 
-    // Un carácter más del límite: se rechaza en la validación y no llega a analizarse
-    public function test_url_with_2049_characters_is_rejected(): void
+    // Límite de riesgo medio: http (+15) y 2 guiones (+15) dan 30 exactos -> medium, 200 y no maliciosa
+    public function test_score_of_exactly_30_is_medium_risk_and_not_malicious(): void
     {
-        $url = 'https://example.com/' . str_repeat('a', 2029);
-        $this->assertSame(2049, strlen($url));
-
-        $this->postJson('/api/url-analysis', ['url' => $url])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('url')
-            ->assertJsonMissingPath('score');
+        $this->postJson('/api/url-analysis', ['url' => 'http://mi-sitio-web.com'])
+            ->assertOk()
+            ->assertJsonPath('score', 30)
+            ->assertJsonPath('risk_level', 'medium')
+            ->assertJsonPath('is_malicious', false);
     }
 
-    // Una cadena vacía se trata como campo faltante
-    public function test_empty_url_is_rejected(): void
+    // Tipo incorrecto: la URL debe ser texto; un número se rechaza por la regla 'string'
+    public function test_url_as_number_is_rejected(): void
     {
-        $this->postJson('/api/url-analysis', ['url' => ''])
+        $this->postJson('/api/url-analysis', ['url' => 12345])
             ->assertStatus(422)
             ->assertJsonValidationErrors('url')
             ->assertJsonMissingPath('score');
@@ -69,6 +86,5 @@ class Equipo3FeatureTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('url')
             ->assertJsonMissingPath('score');
-            
     }
 }

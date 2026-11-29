@@ -16,6 +16,8 @@ class Equipo3UnitTest extends TestCase
         $this->controller = new Equipo3Controller();
     }
 
+    // ===== Pruebas de Juan Carlos =====
+
     // Probar que una URL segura devuelve un puntaje de 0 y no tiene indicadores
     public function test_safe_url_scores_zero(): void
     {
@@ -38,7 +40,24 @@ class Equipo3UnitTest extends TestCase
         $this->assertStringContainsString('Acortador', implode(' ', $result['indicators']));
     }
 
- // ===== Néstor Rangel Reyes (22151140) 
+    // ===== Pruebas de Gael =====
+    
+    // Un host que es una dirección IP se penaliza (+35) y se reporta en los indicadores.
+    public function test_22151173_host_ip_detectado(): void
+    {
+        $result = $this->controller->inspectUrl('http://192.168.0.1');
+        $this->assertContains('El host es una dirección IP', $result['indicators']);
+        $this->assertGreaterThanOrEqual(35, $result['score']);
+    }
+
+    // Una cadena que no es una URL válida devuelve el puntaje máximo de riesgo (100).
+    public function test_22151173_url_invalida_puntaje_100(): void
+    {
+        $result = $this->controller->inspectUrl('esto-no-es-una-url');
+        $this->assertSame(100, $result['score']);
+    }
+
+    // ===== Pruebas de Néstor =====
 
     // Punycode: mismo largo, etiquetas y guiones; solo cambia xn--, deben diferir 30 puntos
     public function test_punycode_domain_adds_exactly_30_points(): void
