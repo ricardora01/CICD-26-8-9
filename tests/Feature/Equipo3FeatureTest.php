@@ -87,4 +87,23 @@ class Equipo3FeatureTest extends TestCase
             ->assertJsonValidationErrors('url')
             ->assertJsonMissingPath('score');
     }
+    // ===== Pruebas de Joshua =====
+    // el host real es real.tk, así que marca @ y tld, pero NO 'host es IP'
+  public function test_22151238_ip_en_userinfo_no_marca_host_ip(): void
+    {
+        $this->postJson('/api/url-analysis', ['url' => 'http://192.168.0.1@real.tk/login'])
+            ->assertStatus(422)
+            ->assertJsonFragment(["Carácter '@' antes del host (enmascaramiento)"])
+            ->assertJsonMissing(['El host es una dirección IP']);
+    }
+
+    // La respuesta hace eco de la URL enviada en el campo 'url'
+    public function test_22151238_respuesta_refleja_url_enviada(): void
+    {
+        $this->postJson('/api/url-analysis', ['url' => 'https://ejemplo.com'])
+            ->assertOk()
+            ->assertJsonPath('url', 'https://ejemplo.com')
+            ->assertJsonPath('success', true);
+    }
+
 }
