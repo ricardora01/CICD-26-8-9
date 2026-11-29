@@ -7,7 +7,7 @@ use Tests\TestCase;
 class Equipo3FeatureTest extends TestCase
 {
     // ===== Pruebas de Juan Carlos =====
-    
+
     // Probar que el endpoint requiere un parámetro 'url' y devuelve un error 422 si no se proporciona
     public function test_endpoint_requires_url(): void
     {
@@ -39,7 +39,7 @@ class Equipo3FeatureTest extends TestCase
     // Valor límite: una url de más de 2048 caracteres se rechaza por validación (422).
     public function test_22151173_url_demasiado_larga_422(): void
     {
-        $this->postJson('/api/url-analysis', ['url' => 'https://a.com/' . str_repeat('a', 2100)])
+        $this->postJson('/api/url-analysis', ['url' => 'https://a.com/'.str_repeat('a', 2100)])
             ->assertStatus(422)
             ->assertJsonValidationErrors('url');
     }
@@ -49,7 +49,7 @@ class Equipo3FeatureTest extends TestCase
     // Límite máximo (max:2048): exactamente 2048 caracteres todavía se acepta y se analiza
     public function test_url_with_exactly_2048_characters_is_accepted(): void
     {
-        $url = 'https://example.com/' . str_repeat('a', 2028);
+        $url = 'https://example.com/'.str_repeat('a', 2028);
         $this->assertSame(2048, strlen($url));
 
         $this->postJson('/api/url-analysis', ['url' => $url])
@@ -87,9 +87,11 @@ class Equipo3FeatureTest extends TestCase
             ->assertJsonValidationErrors('url')
             ->assertJsonMissingPath('score');
     }
+
     // ===== Pruebas de Joshua =====
+
     // el host real es real.tk, así que marca @ y tld, pero NO 'host es IP'
-  public function test_22151238_ip_en_userinfo_no_marca_host_ip(): void
+    public function test_22151238_ip_en_userinfo_no_marca_host_ip(): void
     {
         $this->postJson('/api/url-analysis', ['url' => 'http://192.168.0.1@real.tk/login'])
             ->assertStatus(422)
@@ -106,4 +108,42 @@ class Equipo3FeatureTest extends TestCase
             ->assertJsonPath('success', true);
     }
 
+    // ===== Pruebas de Victor Emiliano =====
+
+    // Tipo de entrada incorrecta: la URL debe ser texto; un arreglo es rechazado y no se ejecuta análisis.
+    public function test_url_as_array_is_rejected(): void
+    {
+        $this->postJson('/api/url-analysis', [
+            'url' => ['https://example.com'],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('url')
+            ->assertJsonMissingPath('score');
+    }
+
+    // Tipo de entrada incorrecta: la URL debe ser texto; un valor booleano es rechazado y no se ejecuta análisis.
+    public function test_url_as_boolean_is_rejected(): void
+    {
+        $this->postJson('/api/url-analysis', [
+            'url' => true,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('url')
+            ->assertJsonMissingPath('score');
+    }
+
+    // Probar que el endpoint no revele informacion de debug sensible (rutas internas, excepciones o detalles del código fuente).
+    public function test_response_does_not_expose_debug_information(): void
+    {
+        $response = $this->postJson('/api/url-analysis', [
+            'url' => 'https://example.com',
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/(Stack trace|vendor\/laravel|app\/Http\/Controllers)/i',
+            $response->getContent()
+        );
+    }
 }
