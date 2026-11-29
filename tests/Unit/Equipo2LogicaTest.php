@@ -111,6 +111,30 @@ class Equipo2LogicaTest extends TestCase
     // Integrante 3 - Entradas inválidas y tipos de datos
     // =====================================================================
 
+    public function test_la_clase_rechaza_una_zona_inexistente(): void
+    {
+        // Aunque alguien se salte la API, la clase no acepta zonas que no existen.
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->cotizador->cotizar('luna', 'estandar', [$this->paquete()]);
+    }
+
+    public function test_la_clase_rechaza_un_servicio_inexistente(): void
+    {
+        // Tampoco acepta servicios que no existen.
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->cotizador->cotizar('local', 'urgente', [$this->paquete()]);
+    }
+
+    public function test_la_clase_rechaza_un_peso_negativo(): void
+    {
+        // Un paquete con peso negativo no tiene sentido.
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->cotizador->cotizar('local', 'estandar', [$this->paquete(-1.0)]);
+    }
+
     // =====================================================================
     // Integrante 4 - Reglas de negocio, abuso y manejo de errores
     // =====================================================================
