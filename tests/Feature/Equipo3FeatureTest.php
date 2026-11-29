@@ -106,4 +106,43 @@ class Equipo3FeatureTest extends TestCase
             ->assertJsonPath('success', true);
     }
 
+    // ===== Pruebas de Victor Emiliano =====
+
+    // Tipo de entrada incorrecta: la URL debe ser texto; un arreglo es rechazado y no se ejecuta análisis.
+    public function test_url_as_array_is_rejected(): void
+    {
+        $this->postJson('/api/url-analysis', [
+            'url' => ['https://example.com'],
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('url')
+            ->assertJsonMissingPath('score');
+    }
+
+    // Tipo de entrada incorrecta: la URL debe ser texto; un valor booleano es rechazado y no se ejecuta análisis.
+    public function test_url_as_boolean_is_rejected(): void
+    {
+        $this->postJson('/api/url-analysis', [
+            'url' => true,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('url')
+            ->assertJsonMissingPath('score');
+    }
+
+    // Probar que el endpoint no revele informacion de debug sensible (rutas internas, excepciones o detalles del código fuente).
+    public function test_response_does_not_expose_debug_information(): void
+    {
+        $response = $this->postJson('/api/url-analysis', [
+            'url' => 'https://example.com',
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/(Stack trace|vendor\/laravel|app\/Http\/Controllers)/i',
+            $response->getContent()
+        );
+    }
+
 }
