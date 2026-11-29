@@ -218,6 +218,145 @@ class Equipo2ApiTest extends TestCase
     // Integrante 3 - Entradas inválidas y tipos de datos
     // =====================================================================
 
+    public function test_rechaza_la_solicitud_si_falta_la_zona(): void
+    {
+        // Sin zona, la API avisa que es obligatoria.
+        $datos = $this->solicitud();
+        unset($datos['zona']);
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonPath('error.detalles.zona.0', 'El campo zona es obligatorio.');
+    }
+
+    public function test_rechaza_una_zona_inexistente(): void
+    {
+        // "luna" no es una de las zonas permitidas.
+        $this->postJson(self::ENDPOINT, $this->solicitud(['zona' => 'luna']))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonPath('error.detalles.zona.0', 'El valor de zona no es válido.');
+    }
+
+    public function test_rechaza_un_servicio_inexistente(): void
+    {
+        // "urgente" no es uno de los servicios permitidos.
+        $this->postJson(self::ENDPOINT, $this->solicitud(['servicio' => 'urgente']))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['servicio']]]);
+    }
+
+    public function test_rechaza_un_peso_escrito_con_letras(): void
+    {
+        // Mandan texto donde va un número.
+        $datos = $this->solicitud();
+        $datos['paquetes'][0]['peso_kg'] = 'abc';
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes.0.peso_kg']]]);
+    }
+
+    public function test_rechaza_un_paquete_sin_alto(): void
+    {
+        // Al paquete le falta una de sus medidas.
+        $datos = $this->solicitud(['paquetes' => [
+            ['peso_kg' => 2, 'largo_cm' => 30, 'ancho_cm' => 20],
+        ]]);
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes.0.alto_cm']]]);
+    }
+
+    public function test_rechaza_un_cupon_en_minusculas(): void
+    {
+        // Los cupones van en MAYÚSCULAS.
+        $this->postJson(self::ENDPOINT, $this->solicitud(['cupon' => 'envio10']))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonPath('error.detalles.cupon.0', 'El cupón debe tener de 4 a 12 letras mayúsculas o números.');
+    }
+
+    public function test_rechaza_un_cupon_demasiado_corto(): void
+    {
+        // Un cupón necesita mínimo 4 caracteres.
+        $this->postJson(self::ENDPOINT, $this->solicitud(['cupon' => 'ABC']))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['cupon']]]);
+    }
+
+    public function test_rechaza_paquetes_enviados_como_objeto(): void
+    {
+        // "paquetes" debe ser una lista, no un objeto con nombres.
+        $paquete = ['peso_kg' => 2, 'largo_cm' => 30, 'ancho_cm' => 20, 'alto_cm' => 10];
+
+        $this->postJson(self::ENDPOINT, $this->solicitud(['paquetes' => ['a' => $paquete]]))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes']]]);
+    }
+
+    public function test_rechaza_paquetes_enviados_como_texto(): void
+    {
+        // "paquetes" debe ser una lista, no una palabra.
+        $this->postJson(self::ENDPOINT, $this->solicitud(['paquetes' => 'muchos']))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes']]]);
+    }
+
+    public function test_rechaza_la_zona_enviada_como_arreglo(): void
+    {
+        // La zona debe ser texto, no una lista.
+        $this->postJson(self::ENDPOINT, $this->solicitud(['zona' => ['local']]))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['zona']]]);
+    }
+
+    public function test_rechaza_un_peso_booleano(): void
+    {
+        // El peso debe ser un número, no verdadero/falso.
+        $datos = $this->solicitud();
+        $datos['paquetes'][0]['peso_kg'] = true;
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes.0.peso_kg']]]);
+    }
+
+    public function test_acepta_numeros_enviados_como_texto(): void
+    {
+        // "2.5" entre comillas sigue siendo un número válido.
+        $datos = $this->solicitud(['paquetes' => [
+            ['peso_kg' => '2.5', 'largo_cm' => '30', 'ancho_cm' => '20', 'alto_cm' => '10'],
+        ]]);
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertOk()
+            ->assertJsonPath('data.paquetes.0.peso_cobrable_kg', 2.5);
+    }
+
+    public function test_rechaza_un_json_mal_formado(): void
+    {
+        // Un JSON cortado a la mitad no debe tronar la API.
+        $this->call('POST', self::ENDPOINT, [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_ACCEPT' => 'application/json',
+        ], '{"zona": "local", ')
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('error.codigo', 'VALIDACION');
+    }
+
     // =====================================================================
     // Integrante 4 - Reglas de negocio, abuso y manejo de errores
     // =====================================================================
