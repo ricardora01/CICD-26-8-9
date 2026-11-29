@@ -125,8 +125,8 @@ class Equipo2ApiTest extends TestCase
     // =====================================================================
     // Integrante 4 - Reglas de negocio, abuso y manejo de errores
     // =====================================================================
-    
-        public function test_rechaza_dia_siguiente_en_zona_extendida_con_regla_de_negocio(): void
+
+    public function test_rechaza_dia_siguiente_en_zona_extendida_con_regla_de_negocio(): void
     {
         $respuesta = $this->postJson(self::ENDPOINT, $this->solicitud([
             'zona' => 'extendida',
