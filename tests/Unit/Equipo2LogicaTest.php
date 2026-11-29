@@ -114,4 +114,32 @@ class Equipo2LogicaTest extends TestCase
     // =====================================================================
     // Integrante 4 - Reglas de negocio, abuso y manejo de errores
     // =====================================================================
+
+        public function test_lanza_excepcion_de_regla_con_dia_siguiente_en_extendida(): void
+    {
+        $this->expectException(\App\Services\Equipo2\ReglaNegocioException::class);
+
+        $this->cotizador->cotizar('extendida', 'dia_siguiente', [$this->paquete()]);
+    }
+
+    public function test_express_lanza_excepcion_con_mas_de_30_kg_cobrables(): void
+    {
+        $this->expectException(\App\Services\Equipo2\ReglaNegocioException::class);
+
+        $this->cotizador->cotizar('local', 'express', [$this->paquete(30.5)]);
+    }
+
+    public function test_express_lanza_excepcion_cuando_el_peso_volumetrico_supera_30_kg(): void
+    {
+        $this->expectException(\App\Services\Equipo2\ReglaNegocioException::class);
+
+        $this->cotizador->cotizar('local', 'express', [$this->paquete(1.0, 100.0, 100.0, 20.0)]);
+    }
+
+    public function test_cupon_inexistente_lanza_excepcion_de_regla(): void
+    {
+        $this->expectException(\App\Services\Equipo2\ReglaNegocioException::class);
+
+        $this->cotizador->cotizar('local', 'estandar', [$this->paquete()], 'NOEXISTE');
+    }
 }
