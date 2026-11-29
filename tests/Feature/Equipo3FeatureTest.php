@@ -23,4 +23,22 @@ class Equipo3FeatureTest extends TestCase
             ->assertStatus(422)
             ->assertJsonFragment(['is_malicious' => true, 'risk_level' => 'high']);
     }
+
+    // ===== Casos de 22151173 (Gael) =====
+
+    // Uso correcto: una URL segura responde 200 y no se marca como maliciosa.
+    public function test_22151173_url_segura_responde_200(): void
+    {
+        $this->postJson('/api/url-analysis', ['url' => 'https://www.google.com'])
+            ->assertStatus(200)
+            ->assertJsonPath('is_malicious', false);
+    }
+
+    // Valor límite: una url de más de 2048 caracteres se rechaza por validación (422).
+    public function test_22151173_url_demasiado_larga_422(): void
+    {
+        $this->postJson('/api/url-analysis', ['url' => 'https://a.com/' . str_repeat('a', 2100)])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('url');
+    }
 }
