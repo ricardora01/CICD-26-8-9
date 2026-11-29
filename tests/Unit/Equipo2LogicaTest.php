@@ -107,6 +107,80 @@ class Equipo2LogicaTest extends TestCase
     // Integrante 2 - Valores límite y precisión de cálculos
     // =====================================================================
 
+    public function test_express_acepta_exactamente_30_kg(): void
+    {
+        // El límite de express es 30 kg: justo 30 sí se acepta.
+        $resultado = $this->cotizador->cotizar('local', 'express', [$this->paquete(30.0)]);
+
+        // 30 kg x $15.00 x 1.5 = $675.00
+        $this->assertSame(30.0, $resultado['paquetes'][0]['peso_cobrable_kg']);
+        $this->assertSame(675.0, $resultado['subtotal']);
+    }
+
+    public function test_acepta_exactamente_cinco_paquetes(): void
+    {
+        // El máximo son 5 paquetes: con 5 justos funciona.
+        $resultado = $this->cotizador->cotizar('local', 'estandar', array_fill(0, 5, $this->paquete()));
+
+        $this->assertCount(5, $resultado['paquetes']);
+        $this->assertSame([1, 2, 3, 4, 5], array_column($resultado['paquetes'], 'indice'));
+    }
+
+    public function test_rechaza_seis_paquetes(): void
+    {
+        // Uno más del máximo ya no se permite.
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->cotizador->cotizar('local', 'estandar', array_fill(0, 6, $this->paquete()));
+    }
+
+    public function test_acepta_peso_minimo_en_caja_minima(): void
+    {
+        // El paquete más ligero (0.1 kg) y más pequeño (1x1x1 cm) permitido.
+        $resultado = $this->cotizador->cotizar('local', 'estandar', [$this->paquete(0.1, 1.0, 1.0, 1.0)]);
+
+        // 0.1 kg x $15.00 = $1.50
+        $this->assertSame(0.1, $resultado['paquetes'][0]['peso_cobrable_kg']);
+        $this->assertSame(1.5, $resultado['subtotal']);
+    }
+
+    public function test_redondea_el_peso_volumetrico_a_dos_decimales(): void
+    {
+        // 5x5x2 / 5000 = 0.01 y 1x1x1 / 5000 = 0.0002, que redondeado es 0.0
+        $this->assertSame(0.01, $this->cotizador->pesoVolumetrico(5.0, 5.0, 2.0));
+        $this->assertSame(0.0, $this->cotizador->pesoVolumetrico(1.0, 1.0, 1.0));
+    }
+
+    public function test_los_montos_tienen_maximo_dos_decimales_y_el_total_cuadra(): void
+    {
+        // Con pesos y medidas "raros", ningún monto debe salir con más de 2 decimales.
+        $resultado = $this->cotizador->cotizar('nacional', 'express', [
+            $this->paquete(1.37, 33.0, 21.0, 17.0),
+            $this->paquete(2.91),
+        ], 'ENVIO10');
+
+        foreach (['subtotal', 'descuento', 'iva', 'total'] as $campo) {
+            $this->assertSame(round($resultado[$campo], 2), $resultado[$campo], "El campo {$campo} tiene más de 2 decimales");
+        }
+
+        // El total es exactamente subtotal - descuento + IVA.
+        $this->assertSame(
+            round($resultado['subtotal'] - $resultado['descuento'] + $resultado['iva'], 2),
+            $resultado['total']
+        );
+    }
+
+    public function test_la_misma_cotizacion_da_siempre_el_mismo_resultado(): void
+    {
+        // Cotizar dos veces lo mismo debe dar exactamente lo mismo.
+        $paquetes = [$this->paquete(1.37, 33.0, 21.0, 17.0), $this->paquete(2.91)];
+
+        $primera = $this->cotizador->cotizar('nacional', 'express', $paquetes, 'ENVIO10');
+        $segunda = $this->cotizador->cotizar('nacional', 'express', $paquetes, 'ENVIO10');
+
+        $this->assertSame($primera, $segunda);
+    }
+
     // =====================================================================
     // Integrante 3 - Entradas inválidas y tipos de datos
     // =====================================================================
