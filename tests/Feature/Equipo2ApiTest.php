@@ -118,6 +118,102 @@ class Equipo2ApiTest extends TestCase
     // Integrante 2 - Valores límite y precisión de cálculos
     // =====================================================================
 
+    public function test_acepta_el_peso_maximo_de_70_kg(): void
+    {
+        // 70 kg es el máximo permitido por paquete.
+        $datos = $this->solicitud();
+        $datos['paquetes'][0]['peso_kg'] = 70;
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.paquetes.0.peso_real_kg', 70.0);
+    }
+
+    public function test_rechaza_peso_de_70_01_kg(): void
+    {
+        // Apenas arriba del máximo ya se rechaza.
+        $datos = $this->solicitud();
+        $datos['paquetes'][0]['peso_kg'] = 70.01;
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes.0.peso_kg']]]);
+    }
+
+    public function test_rechaza_peso_de_0_09_kg(): void
+    {
+        // Apenas abajo del mínimo (0.1 kg) se rechaza.
+        $datos = $this->solicitud();
+        $datos['paquetes'][0]['peso_kg'] = 0.09;
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes.0.peso_kg']]]);
+    }
+
+    public function test_acepta_las_medidas_maximas_de_150_cm(): void
+    {
+        // 150 cm es la medida máxima en los tres lados.
+        $datos = $this->solicitud();
+        $datos['paquetes'][0]['largo_cm'] = 150;
+        $datos['paquetes'][0]['ancho_cm'] = 150;
+        $datos['paquetes'][0]['alto_cm'] = 150;
+
+        // 150 x 150 x 150 / 5000 = 675 kg volumétricos
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertOk()
+            ->assertJsonPath('data.paquetes.0.peso_volumetrico_kg', 675.0);
+    }
+
+    public function test_rechaza_largo_fuera_de_rango_por_arriba_y_por_abajo(): void
+    {
+        // 151 cm (uno más del máximo) y 0.5 cm (menos del mínimo de 1 cm).
+        foreach ([151, 0.5] as $largo) {
+            $datos = $this->solicitud();
+            $datos['paquetes'][0]['largo_cm'] = $largo;
+
+            $this->postJson(self::ENDPOINT, $datos)
+                ->assertStatus(422)
+                ->assertJsonPath('error.codigo', 'VALIDACION')
+                ->assertJsonStructure(['error' => ['detalles' => ['paquetes.0.largo_cm']]]);
+        }
+    }
+
+    public function test_rechaza_una_lista_de_paquetes_vacia(): void
+    {
+        // Mandar cero paquetes no tiene sentido.
+        $this->postJson(self::ENDPOINT, $this->solicitud(['paquetes' => []]))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonStructure(['error' => ['detalles' => ['paquetes']]]);
+    }
+
+    public function test_rechaza_seis_paquetes_por_la_api_con_mensaje_claro(): void
+    {
+        // El máximo son 5 paquetes; con 6 la API explica el motivo.
+        $paquete = ['peso_kg' => 2, 'largo_cm' => 30, 'ancho_cm' => 20, 'alto_cm' => 10];
+
+        $this->postJson(self::ENDPOINT, $this->solicitud(['paquetes' => array_fill(0, 6, $paquete)]))
+            ->assertStatus(422)
+            ->assertJsonPath('error.codigo', 'VALIDACION')
+            ->assertJsonPath('error.detalles.paquetes.0', 'No se pueden enviar más de 5 paquetes.');
+    }
+
+    public function test_rechaza_express_con_30_5_kg_por_regla_de_negocio(): void
+    {
+        // El dato está bien escrito, pero rompe la regla de máximo 30 kg en express.
+        $datos = $this->solicitud(['servicio' => 'express']);
+        $datos['paquetes'][0]['peso_kg'] = 30.5;
+
+        $this->postJson(self::ENDPOINT, $datos)
+            ->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('error.codigo', 'REGLA_NEGOCIO');
+    }
+
     // =====================================================================
     // Integrante 3 - Entradas inválidas y tipos de datos
     // =====================================================================
