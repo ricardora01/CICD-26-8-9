@@ -10,7 +10,7 @@ class ServicioCotizador
     ) {}
 
     /**
-     * @param  array<string, mixed>  $datos
+     * @param  array{ubicacion: string, entrada: string, salida: string, adultos: int, ninos?: int, tipo?: string|null}  $datos
      * @return array<string, mixed>
      */
     public function cotizar(array $datos): array
