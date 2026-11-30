@@ -120,4 +120,60 @@ class Equipo5LogicaTest extends TestCase
         $this->assertSame(0.0314, $resultado['resultado']['area']);
         $this->assertSame(0.6283, $resultado['resultado']['perimetro']);
     }
+
+    // Parte de Alan - Pruebas unitarias de figuras tridimensionales
+
+    public function test_cubo_calcula_volumen_y_superficie(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'cubo',
+            'lado' => 3,
+        ]);
+
+        $this->assertSame(27.0, $resultado['resultado']['volumen']);
+        $this->assertSame(54.0, $resultado['resultado']['area_superficial']);
+    }
+
+    public function test_esfera_calcula_volumen_y_superficie(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'esfera',
+            'radio' => 3,
+        ]);
+
+        $this->assertSame(113.0973, $resultado['resultado']['volumen']);
+        $this->assertSame(113.0973, $resultado['resultado']['area_superficial']);
+    }
+
+    public function test_cilindro_calcula_volumen_y_superficie(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'cilindro',
+            'radio' => 3,
+            'altura' => 5,
+        ]);
+
+        $this->assertSame(141.3717, $resultado['resultado']['volumen']);
+        $this->assertSame(150.7964, $resultado['resultado']['area_superficial']);
+    }
+
+    public function test_cono_calcula_volumen_y_superficie(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'cono',
+            'radio' => 3,
+            'altura' => 4,
+        ]);
+
+        $this->assertSame(37.6991, $resultado['resultado']['volumen']);
+        $this->assertSame(75.3982, $resultado['resultado']['area_superficial']);
+    }
 }
