@@ -222,4 +222,57 @@ class Equipo5ApiTest extends TestCase
                 'mensaje' => 'Debe proporcionar una figura valida.',
             ]);
     }
+
+    // Parte de Casillas - Pruebas funcionales de validacion
+
+    public function test_api_rechaza_solicitud_sin_figura(): void
+    {
+        $this->postJson($this->endpoint, [
+            'radio' => 5,
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'Debe proporcionar una figura valida.',
+            ]);
+    }
+
+    public function test_api_rechaza_dimension_numerica_como_texto(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'circulo',
+            'radio' => '5',
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'El campo radio debe ser numerico.',
+            ]);
+    }
+
+    public function test_api_rechaza_dimension_como_arreglo(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'cubo',
+            'lado' => [2, 3],
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'El campo lado debe ser numerico.',
+            ]);
+    }
+
+    public function test_api_rechaza_dimension_inferior_al_minimo(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'esfera',
+            'radio' => 0.05,
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'El campo radio debe estar entre 0.1 y 10000.',
+            ]);
+    }
 }
