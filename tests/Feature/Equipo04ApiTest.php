@@ -280,5 +280,95 @@ class Equipo04ApiTest extends TestCase
             ->assertJsonPath('exito', false);
     }
 
-    // ABUSO Y MANEJO DE ERRORES (D agrega sus pruebas aqui)
+    // ABUSO Y MANEJO DE ERRORES
+
+    public function test_abuso_sin_disponibilidad_responde_409_sin_datos_internos(): void
+    {
+        // Seis personas solo caben en familiar, y la de playa esta ocupada del 10 al 15.
+        $respuesta = $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'playa',
+            'entrada' => '2026-12-11',
+            'salida' => '2026-12-13',
+            'adultos' => 6,
+        ]);
+
+        $respuesta->assertStatus(409)
+            ->assertJsonStructure(['exito', 'mensaje'])
+            ->assertJsonPath('exito', false);
+
+        $this->assertSinDatosInternos((string) $respuesta->getContent());
+    }
+
+    public function test_abuso_reserva_que_se_traslapa_con_una_existente_se_rechaza(): void
+    {
+        $respuesta = $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'playa',
+            'entrada' => '2026-12-12',
+            'salida' => '2026-12-14',
+            'adultos' => 6,
+        ]);
+
+        $respuesta->assertStatus(409)->assertJsonPath('exito', false);
+    }
+
+    public function test_abuso_salir_el_dia_que_otro_entra_es_valido(): void
+    {
+        // La reserva de P-105 empieza el 10: una estancia que termina el 10 no choca.
+        $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'playa',
+            'entrada' => '2026-12-08',
+            'salida' => '2026-12-10',
+            'adultos' => 6,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true);
+    }
+
+    public function test_abuso_textos_largos_y_caracteres_raros_no_exponen_informacion(): void
+    {
+        $valores = [
+            str_repeat('a', 10000),
+            '<script>alert(1)</script>',
+            "' OR 1=1 --",
+            '../../.env',
+        ];
+
+        foreach ($valores as $valor) {
+            $respuesta = $this->postJson(self::ENDPOINT, [
+                'ubicacion' => $valor,
+                'entrada' => '2026-12-02',
+                'salida' => '2026-12-04',
+                'adultos' => 1,
+            ]);
+
+            $respuesta->assertUnprocessable()->assertJsonPath('exito', false);
+
+            $this->assertSinDatosInternos((string) $respuesta->getContent());
+        }
+    }
+
+    public function test_abuso_tipos_de_dato_inesperados_se_rechazan_sin_error_interno(): void
+    {
+        $respuesta = $this->postJson(self::ENDPOINT, [
+            'ubicacion' => ['playa'],
+            'entrada' => ['2026-12-02'],
+            'salida' => 12345,
+            'adultos' => ['uno'],
+        ]);
+
+        $respuesta->assertUnprocessable()->assertJsonPath('exito', false);
+
+        $this->assertSinDatosInternos((string) $respuesta->getContent());
+    }
+
+    public function test_abuso_metodo_no_permitido_no_expone_informacion(): void
+    {
+        config(['app.debug' => false]);
+
+        $respuesta = $this->getJson(self::ENDPOINT);
+
+        $respuesta->assertStatus(405);
+
+        $this->assertSinDatosInternos((string) $respuesta->getContent());
+    }
 }
