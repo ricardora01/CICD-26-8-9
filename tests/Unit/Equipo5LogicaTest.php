@@ -231,4 +231,58 @@ class Equipo5LogicaTest extends TestCase
             'radio' => 5,
         ]);
     }
+
+    // Parte de Casillas - Pruebas unitarias de validacion
+
+    public function test_rechaza_figura_no_permitida(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Figura geometrica no permitida.');
+
+        $controlador->resolver([
+            'figura' => 'pentagono',
+        ]);
+    }
+
+    public function test_rechaza_dimension_negativa(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('El campo lado debe estar entre 0.1 y 10000.');
+
+        $controlador->resolver([
+            'figura' => 'cubo',
+            'lado' => -5,
+        ]);
+    }
+
+    public function test_rechaza_dimension_no_numerica(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('El campo base debe ser numerico.');
+
+        $controlador->resolver([
+            'figura' => 'rectangulo',
+            'base' => 'hola',
+            'altura' => 5,
+        ]);
+    }
+
+    public function test_rechaza_dimension_obligatoria_faltante(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('El campo altura debe ser numerico.');
+
+        $controlador->resolver([
+            'figura' => 'cono',
+            'radio' => 3,
+        ]);
+    }
 }
