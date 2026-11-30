@@ -65,4 +65,50 @@ class Equipo5ApiTest extends TestCase
                 'Los lados no forman un triangulo valido.'
             );
     }
+
+    // Parte de Yahir - Pruebas funcionales del circulo
+
+    public function test_api_calcula_circulo(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'circulo',
+            'radio' => 5,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true)
+            ->assertJsonPath('figura', 'circulo')
+            ->assertJsonPath('resultado.area', 78.5398)
+            ->assertJsonPath('resultado.perimetro', 31.4159);
+    }
+
+    public function test_api_acepta_radio_maximo(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'circulo',
+            'radio' => 10000,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true)
+            ->assertJsonPath('resultado.area', 314159265.359)
+            ->assertJsonPath('resultado.perimetro', 62831.8531);
+    }
+
+    public function test_api_rechaza_radio_cero(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'circulo',
+            'radio' => 0,
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('exito', false);
+    }
+
+    public function test_api_rechaza_radio_faltante(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'circulo',
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('exito', false);
+    }
 }
