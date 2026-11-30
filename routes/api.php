@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Equipo2Controller;
 use App\Http\Controllers\OperationsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -12,3 +13,6 @@ Route::get('/generate-password', [
     OperationsController::class,
     'generate',
 ]);
+
+// Equipo 2 - Cotizador de envíos
+Route::post('/equipo-2/cotizar-envio', [Equipo2Controller::class, 'cotizarEnvio']);
