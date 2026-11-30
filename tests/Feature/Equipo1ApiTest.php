@@ -43,5 +43,25 @@ class Equipo1ApiTest extends TestCase
     // Integrante 2 · José Alonso Mortera Sánchez 20151710
 
     // Integrante 3 · Macias Reynoso Jorge Eduardo 22150087
+    public function test_rechaza_una_moneda_destino_no_soportada(): void
+    {
+        $this->postJson(self::CONVERTIR, [
+            'monto' => 100,
+            'origen' => 'USD',
+            'destino' => 'JPY',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['destino']);
+    }
 
+    public function test_rechaza_una_conversion_que_supera_el_limite(): void
+    {
+        $this->postJson(self::CONVERTIR, [
+            'monto' => 6000,
+            'origen' => 'USD',
+            'destino' => 'EUR',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'LIMITE_EXCEDIDO');
+    }
 }
