@@ -80,7 +80,6 @@ class Equipo1LogicaTest extends TestCase
 
     // Integrante 2 · José Alonso Mortera Sánchez 20151710
 
-
     public function test_aplica_la_comision_minima_en_dolares(): void
     {
         $comision = $this->conversor->calcularComision(1, 'USD');
@@ -106,7 +105,6 @@ class Equipo1LogicaTest extends TestCase
         $this->assertSame('99500.00', $resultado['monto_neto']);
         $this->assertSame('5378.38', $resultado['monto_convertido']);
     }
-
 
     // Integrante 3 · Macias Reynoso Jorge Eduardo 22150087
     public function test_calcula_la_comision_porcentual(): void

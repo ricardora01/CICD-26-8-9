@@ -93,7 +93,6 @@ class Equipo1ApiTest extends TestCase
 
     // Integrante 2 · José Alonso Mortera Sánchez 20151710
 
-
     public function test_acepta_el_monto_minimo_de_un_dolar(): void
     {
         $this->postJson(self::CONVERTIR, [
@@ -161,7 +160,6 @@ class Equipo1ApiTest extends TestCase
             ->assertJsonPath('success', false)
             ->assertJsonPath('code', 'MONTO_INSUFICIENTE');
     }
-
 
     // Integrante 3 · Macias Reynoso Jorge Eduardo 22150087
     public function test_rechaza_una_moneda_destino_no_soportada(): void
