@@ -8,13 +8,17 @@ class RespuestaApi
 {
     public static function exito(mixed $datos): JsonResponse
     {
-        // TODO (D): implementar la respuesta de éxito.
-        throw new \LogicException('Pendiente: pieza de D');
+        return response()->json([
+            'exito' => true,
+            'datos' => $datos,
+        ]);
     }
 
     public static function error(string $mensaje, int $codigo): JsonResponse
     {
-        // TODO (D): implementar la respuesta de error.
-        throw new \LogicException('Pendiente: pieza de D');
+        return response()->json([
+            'exito' => false,
+            'mensaje' => $mensaje,
+        ], $codigo);
     }
 }
