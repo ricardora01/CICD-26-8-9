@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Exceptions\SinDisponibilidadException;
 use App\Services\ServicioAsignacion;
+use App\Services\ServicioPrecio;
 use PHPUnit\Framework\TestCase;
 
 class Equipo04LogicaTest extends TestCase
@@ -90,5 +91,110 @@ class Equipo04LogicaTest extends TestCase
             $this->assertStringContainsString('Sugerencia', $e->getMessage());
             $this->assertStringContainsString('centro', $e->getMessage());
         }
+    }
+
+    // Pruebas C: ServicioPrecio
+
+    public function test_precio_devuelve_todos_los_campos_del_desglose(): void
+    {
+        $desglose = (new ServicioPrecio)->calcular(
+            ['id' => 'C-201', 'ubicacion' => 'centro', 'tipo' => 'sencilla'],
+            '2026-11-01',
+            '2026-11-03'
+        );
+
+        $this->assertCount(7, $desglose);
+        $this->assertArrayHasKey('noches', $desglose);
+        $this->assertArrayHasKey('tarifa_por_noche', $desglose);
+        $this->assertArrayHasKey('recargo', $desglose);
+        $this->assertArrayHasKey('descuento', $desglose);
+        $this->assertArrayHasKey('subtotal', $desglose);
+        $this->assertArrayHasKey('iva', $desglose);
+        $this->assertArrayHasKey('total', $desglose);
+    }
+
+    public function test_precio_los_campos_del_desglose_tienen_el_tipo_de_dato_correcto(): void
+    {
+        $desglose = (new ServicioPrecio)->calcular(
+            ['id' => 'C-201', 'ubicacion' => 'centro', 'tipo' => 'sencilla'],
+            '2026-11-01',
+            '2026-11-03'
+        );
+
+        $this->assertIsInt($desglose['noches']);
+        $this->assertIsFloat($desglose['tarifa_por_noche']);
+        $this->assertIsFloat($desglose['recargo']);
+        $this->assertIsFloat($desglose['descuento']);
+        $this->assertIsFloat($desglose['subtotal']);
+        $this->assertIsFloat($desglose['iva']);
+        $this->assertIsFloat($desglose['total']);
+    }
+
+    public function test_precio_aplica_descuento_del_cinco_por_ciento_desde_cinco_noches(): void
+    {
+        $desglose = (new ServicioPrecio)->calcular(
+            ['id' => 'C-201', 'ubicacion' => 'centro', 'tipo' => 'sencilla'],
+            '2026-11-01',
+            '2026-11-06'
+        );
+
+        $this->assertSame(5, $desglose['noches']);
+        $this->assertSame(200.0, $desglose['descuento']);
+        $this->assertSame(3800.0, $desglose['subtotal']);
+        $this->assertSame(608.0, $desglose['iva']);
+        $this->assertSame(4408.0, $desglose['total']);
+    }
+
+    public function test_precio_aplica_descuento_del_diez_por_ciento_desde_diez_noches(): void
+    {
+        $desglose = (new ServicioPrecio)->calcular(
+            ['id' => 'C-201', 'ubicacion' => 'centro', 'tipo' => 'sencilla'],
+            '2026-11-01',
+            '2026-11-11'
+        );
+
+        $this->assertSame(10, $desglose['noches']);
+        $this->assertSame(800.0, $desglose['descuento']);
+        $this->assertSame(7200.0, $desglose['subtotal']);
+        $this->assertSame(1152.0, $desglose['iva']);
+        $this->assertSame(8352.0, $desglose['total']);
+    }
+
+    public function test_temporada_alta_aumenta_el_total_para_la_misma_habitacion_y_duracion(): void
+    {
+        $servicio = new ServicioPrecio;
+        $habitacion = ['id' => 'C-201', 'ubicacion' => 'centro', 'tipo' => 'sencilla'];
+        $temporadaBaja = $servicio->calcular($habitacion, '2026-06-01', '2026-06-03');
+        $temporadaAlta = $servicio->calcular($habitacion, '2026-07-01', '2026-07-03');
+
+        $this->assertGreaterThan($temporadaBaja['total'], $temporadaAlta['total']);
+    }
+
+    public function test_descuento_de_estancia_larga_reduce_la_tarifa_promedio(): void
+    {
+        $desglose = (new ServicioPrecio)->calcular(
+            ['id' => 'C-201', 'ubicacion' => 'centro', 'tipo' => 'sencilla'],
+            '2026-11-01',
+            '2026-11-06'
+        );
+
+        $tarifaPromedioPorNoche = $desglose['subtotal'] / $desglose['noches'];
+
+        $this->assertGreaterThan(0.0, $desglose['descuento']);
+        $this->assertLessThan($desglose['tarifa_por_noche'], $tarifaPromedioPorNoche);
+    }
+
+    public function test_precio_ubicacion_playa_es_mas_cara_que_montana_y_montana_mas_que_centro(): void
+    {
+        $servicio = new ServicioPrecio;
+
+        $playa = $servicio->calcular(['id' => 'P-101', 'ubicacion' => 'playa', 'tipo' => 'sencilla'], '2026-11-01', '2026-11-03');
+        $centro = $servicio->calcular(['id' => 'C-201', 'ubicacion' => 'centro', 'tipo' => 'sencilla'], '2026-11-01', '2026-11-03');
+        $montana = $servicio->calcular(['id' => 'M-301', 'ubicacion' => 'montana', 'tipo' => 'sencilla'], '2026-11-01', '2026-11-03');
+
+        $this->assertGreaterThan($montana['tarifa_por_noche'], $playa['tarifa_por_noche']);
+        $this->assertGreaterThan($centro['tarifa_por_noche'], $montana['tarifa_por_noche']);
+        $this->assertGreaterThan($montana['total'], $playa['total']);
+        $this->assertGreaterThan($centro['total'], $montana['total']);
     }
 }
