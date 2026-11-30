@@ -42,6 +42,76 @@ class Equipo1ApiTest extends TestCase
 
     // Integrante 2 · José Alonso Mortera Sánchez 20151710
 
+
+    public function test_acepta_el_monto_minimo_de_un_dolar(): void
+    {
+        $this->postJson(self::CONVERTIR, [
+            'monto' => 1,
+            'origen' => 'USD',
+            'destino' => 'MXN',
+        ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.monto', '1.00')
+            ->assertJsonPath('data.comision', '0.54')
+            ->assertJsonPath('data.monto_neto', '0.46')
+            ->assertJsonPath('data.monto_convertido', '8.51');
+    }
+
+    public function test_acepta_el_monto_maximo_de_cien_mil_pesos(): void
+    {
+        $this->postJson(self::CONVERTIR, [
+            'monto' => 100000,
+            'origen' => 'MXN',
+            'destino' => 'USD',
+        ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.monto', '100000.00')
+            ->assertJsonPath('data.comision', '500.00')
+            ->assertJsonPath('data.monto_neto', '99500.00')
+            ->assertJsonPath('data.monto_convertido', '5378.38');
+    }
+
+    public function test_rechaza_un_monto_superior_a_cien_mil_pesos(): void
+    {
+        $this->postJson(self::CONVERTIR, [
+            'monto' => 100000.01,
+            'origen' => 'MXN',
+            'destino' => 'USD',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('monto');
+    }
+
+    public function test_acepta_un_monto_con_exactamente_dos_decimales(): void
+    {
+        $this->postJson(self::CONVERTIR, [
+            'monto' => 1000.25,
+            'origen' => 'MXN',
+            'destino' => 'EUR',
+        ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.monto', '1000.25')
+            ->assertJsonPath('data.comision', '15.00')
+            ->assertJsonPath('data.monto_neto', '985.25')
+            ->assertJsonPath('data.monto_convertido', '49.26');
+    }
+
+    public function test_rechaza_un_monto_insuficiente_para_cubrir_la_comision(): void
+    {
+        $this->postJson(self::CONVERTIR, [
+            'monto' => 1,
+            'origen' => 'MXN',
+            'destino' => 'USD',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('code', 'MONTO_INSUFICIENTE');
+    }
+
+
     // Integrante 3 · Macias Reynoso Jorge Eduardo 22150087
 
 }
