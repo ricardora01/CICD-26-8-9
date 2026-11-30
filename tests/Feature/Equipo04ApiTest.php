@@ -105,7 +105,104 @@ class Equipo04ApiTest extends TestCase
 
     // VALORES LIMITE (B agrega sus pruebas aqui)
 
-    // ENTRADAS INVALIDAS (C agrega sus pruebas aqui)
+    // ENTRADAS INVALIDAS
+
+    public function test_invalida_ubicaciones_inexistentes_se_rechazan(): void
+    {
+        foreach (['luna', '', '123'] as $ubicacion) {
+            $respuesta = $this->postJson(self::ENDPOINT, [
+                'ubicacion' => $ubicacion,
+                'entrada' => '2026-12-02',
+                'salida' => '2026-12-04',
+                'adultos' => 2,
+            ]);
+
+            $respuesta->assertUnprocessable()
+                ->assertJsonStructure(['exito', 'mensaje'])
+                ->assertJsonPath('exito', false);
+
+            $this->assertNotSame('', $respuesta->json('mensaje'));
+        }
+    }
+
+    public function test_invalida_campos_faltantes_se_rechazan(): void
+    {
+        $this->postJson(self::ENDPOINT, [])
+            ->assertUnprocessable()
+            ->assertJsonPath('exito', false);
+
+        $this->postJson(self::ENDPOINT, ['ubicacion' => 'centro'])
+            ->assertUnprocessable()
+            ->assertJsonPath('exito', false);
+    }
+
+    public function test_invalida_adultos_con_valores_incorrectos_se_rechazan(): void
+    {
+        foreach ([0, -1, 'abc', 1.5] as $adultos) {
+            $this->postJson(self::ENDPOINT, [
+                'ubicacion' => 'centro',
+                'entrada' => '2026-12-02',
+                'salida' => '2026-12-04',
+                'adultos' => $adultos,
+            ])
+                ->assertUnprocessable()
+                ->assertJsonPath('exito', false);
+        }
+    }
+
+    public function test_invalida_ninos_negativos_se_rechazan(): void
+    {
+        $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'centro',
+            'entrada' => '2026-12-02',
+            'salida' => '2026-12-04',
+            'adultos' => 1,
+            'ninos' => -1,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('exito', false);
+    }
+
+    public function test_invalida_formatos_de_fecha_no_permitidos_se_rechazan(): void
+    {
+        foreach (['02/12/2026', 'manana', '2026-13-45', '2026-12-2'] as $fecha) {
+            $this->postJson(self::ENDPOINT, [
+                'ubicacion' => 'centro',
+                'entrada' => $fecha,
+                'salida' => '2026-12-04',
+                'adultos' => 1,
+            ])
+                ->assertUnprocessable()
+                ->assertJsonPath('exito', false);
+        }
+    }
+
+    public function test_invalida_salida_igual_o_anterior_a_la_entrada_se_rechaza(): void
+    {
+        foreach (['2026-12-04', '2026-12-03'] as $salida) {
+            $this->postJson(self::ENDPOINT, [
+                'ubicacion' => 'centro',
+                'entrada' => '2026-12-04',
+                'salida' => $salida,
+                'adultos' => 1,
+            ])
+                ->assertUnprocessable()
+                ->assertJsonPath('exito', false);
+        }
+    }
+
+    public function test_invalida_tipo_de_suite_inexistente_se_rechaza(): void
+    {
+        $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'centro',
+            'entrada' => '2026-12-02',
+            'salida' => '2026-12-04',
+            'adultos' => 1,
+            'tipo' => 'presidencial',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('exito', false);
+    }
 
     // ABUSO Y MANEJO DE ERRORES (D agrega sus pruebas aqui)
 }
