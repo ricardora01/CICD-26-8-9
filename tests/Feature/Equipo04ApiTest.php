@@ -104,7 +104,83 @@ class Equipo04ApiTest extends TestCase
     }
 
     // VALORES LIMITE (B agrega sus pruebas aqui)
+    public function test_limite_treinta_noches_es_valido_y_treinta_y_una_se_rechaza(): void
+    {
+        $base = ['ubicacion' => 'centro', 'entrada' => '2026-12-02', 'adultos' => 1];
 
+        $this->postJson(self::ENDPOINT, $base + ['salida' => '2027-01-01'])
+            ->assertOk();
+
+        $this->postJson(self::ENDPOINT, $base + ['salida' => '2027-01-02'])
+            ->assertUnprocessable()
+            ->assertJsonPath('exito', false);
+    }
+
+    public function test_limite_una_noche_es_valida(): void
+    {
+        $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'centro',
+            'entrada' => '2026-12-02',
+            'salida' => '2026-12-03',
+            'adultos' => 1,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true);
+    }
+
+    public function test_limite_entrada_hoy_es_valida_y_ayer_se_rechaza(): void
+    {
+        $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'centro',
+            'entrada' => '2026-12-01',
+            'salida' => '2026-12-03',
+            'adultos' => 1,
+        ])->assertOk();
+
+        $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'centro',
+            'entrada' => '2026-11-30',
+            'salida' => '2026-12-03',
+            'adultos' => 1,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('exito', false);
+    }
+
+    public function test_limite_once_personas_se_rechazan_y_diez_no_tienen_habitacion(): void
+    {
+        $base = [
+            'ubicacion' => 'centro',
+            'entrada' => '2026-12-02',
+            'salida' => '2026-12-04',
+        ];
+
+        // 11 personas superan el máximo permitido por la validación.
+        $this->postJson(self::ENDPOINT, $base + ['adultos' => 11])
+            ->assertUnprocessable()
+            ->assertJsonPath('exito', false);
+
+        // 10 personas pasan la validación, pero ninguna habitación tiene esa capacidad.
+        $this->postJson(self::ENDPOINT, $base + ['adultos' => 10])
+            ->assertStatus(409)
+            ->assertJsonPath('exito', false);
+    }
+
+    public function test_limite_dos_ninos_cuentan_como_una_persona(): void
+    {
+        // 1 adulto + 2 niños = 2 personas: caben en sencilla sin aviso de cambio.
+        $respuesta = $this->postJson(self::ENDPOINT, [
+            'ubicacion' => 'centro',
+            'entrada' => '2026-12-02',
+            'salida' => '2026-12-04',
+            'adultos' => 1,
+            'ninos' => 2,
+            'tipo' => 'sencilla',
+        ]);
+
+        $respuesta->assertOk()->assertJsonPath('exito', true);
+        $this->assertNull($respuesta->json('datos.aviso'));
+    }
     // ENTRADAS INVALIDAS
 
     public function test_invalida_ubicaciones_inexistentes_se_rechazan(): void
