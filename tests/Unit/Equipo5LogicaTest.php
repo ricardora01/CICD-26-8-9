@@ -1,0 +1,69 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Http\Controllers\Equipo5Controller;
+use PHPUnit\Framework\TestCase;
+
+class Equipo5LogicaTest extends TestCase
+{
+    public function test_rectangulo_calcula_area_y_perimetro(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'rectangulo',
+            'base' => 4,
+            'altura' => 6,
+        ]);
+
+        $this->assertSame('rectangulo', $resultado['figura']);
+        $this->assertSame(24.0, $resultado['resultado']['area']);
+        $this->assertSame(20.0, $resultado['resultado']['perimetro']);
+    }
+
+    public function test_rectangulo_acepta_dimensiones_decimales(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'rectangulo',
+            'base' => 2.5,
+            'altura' => 4.2,
+        ]);
+
+        $this->assertSame(10.5, $resultado['resultado']['area']);
+        $this->assertSame(13.4, $resultado['resultado']['perimetro']);
+    }
+
+    public function test_triangulo_calcula_area_y_perimetro(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'triangulo',
+            'lado1' => 3,
+            'lado2' => 4,
+            'lado3' => 5,
+        ]);
+
+        $this->assertSame('triangulo', $resultado['figura']);
+        $this->assertSame(6.0, $resultado['resultado']['area']);
+        $this->assertSame(12.0, $resultado['resultado']['perimetro']);
+    }
+
+    public function test_triangulo_equilatero_calcula_correctamente(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'triangulo',
+            'lado1' => 6,
+            'lado2' => 6,
+            'lado3' => 6,
+        ]);
+
+        $this->assertSame(15.5885, $resultado['resultado']['area']);
+        $this->assertSame(18.0, $resultado['resultado']['perimetro']);
+    }
+}
