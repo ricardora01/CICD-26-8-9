@@ -167,4 +167,59 @@ class Equipo5ApiTest extends TestCase
             ->assertJsonPath('resultado.volumen', 50.2655)
             ->assertJsonPath('resultado.area_superficial', 113.0973);
     }
+
+    // Parte de Alvim - Pruebas funcionales de seguridad
+
+    public function test_api_rechaza_patron_inyeccion_sql(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => "' OR '1'='1",
+            'radio' => 5,
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'Figura geometrica no permitida.',
+            ]);
+    }
+
+    public function test_api_rechaza_codigo_html(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'circulo',
+            'radio' => '<script>alert(1)</script>',
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'El campo radio debe ser numerico.',
+            ]);
+    }
+
+    public function test_api_rechaza_numero_extremadamente_grande(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'cilindro',
+            'radio' => 3,
+            'altura' => 1e100,
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'El campo altura debe estar entre 0.1 y 10000.',
+            ]);
+    }
+
+    public function test_api_no_expone_informacion_interna(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => false,
+            'radio' => 5,
+        ])
+            ->assertStatus(422)
+            ->assertExactJson([
+                'exito' => false,
+                'mensaje' => 'Debe proporcionar una figura valida.',
+            ]);
+    }
 }

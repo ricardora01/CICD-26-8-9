@@ -176,4 +176,59 @@ class Equipo5LogicaTest extends TestCase
         $this->assertSame(37.6991, $resultado['resultado']['volumen']);
         $this->assertSame(75.3982, $resultado['resultado']['area_superficial']);
     }
+
+    // Parte de Alvim - Pruebas unitarias de seguridad
+
+    public function test_rechaza_dimension_booleana(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('El campo altura debe ser numerico.');
+
+        $controlador->resolver([
+            'figura' => 'cilindro',
+            'radio' => 3,
+            'altura' => true,
+        ]);
+    }
+
+    public function test_rechaza_dimension_nula(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('El campo radio debe ser numerico.');
+
+        $controlador->resolver([
+            'figura' => 'esfera',
+            'radio' => null,
+        ]);
+    }
+
+    public function test_rechaza_dimension_superior_al_maximo(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('El campo lado debe estar entre 0.1 y 10000.');
+
+        $controlador->resolver([
+            'figura' => 'cubo',
+            'lado' => 10001,
+        ]);
+    }
+
+    public function test_rechaza_figura_como_arreglo(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Debe proporcionar una figura valida.');
+
+        $controlador->resolver([
+            'figura' => ['circulo'],
+            'radio' => 5,
+        ]);
+    }
 }
