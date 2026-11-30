@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Exceptions\SinDisponibilidadException;
 use App\Services\ServicioAsignacion;
+use App\Services\ServicioCotizador;
 use App\Services\ServicioPrecio;
 use PHPUnit\Framework\TestCase;
 
@@ -196,5 +197,67 @@ class Equipo04LogicaTest extends TestCase
         $this->assertGreaterThan($centro['tarifa_por_noche'], $montana['tarifa_por_noche']);
         $this->assertGreaterThan($montana['total'], $playa['total']);
         $this->assertGreaterThan($centro['total'], $montana['total']);
+    }
+
+    // Pruebas de líder
+
+    public function test_uso_correcto_cotiza_sencilla_en_centro_sin_recargo_ni_descuento(): void
+    {
+        $r = $this->cotizador()->cotizar([
+            'ubicacion' => 'centro', 'entrada' => '2026-12-01', 'salida' => '2026-12-04',
+            'adultos' => 2, 'ninos' => 0, 'tipo' => 'sencilla',
+        ]);
+
+        $this->assertSame('centro', $r['habitacion']['ubicacion']);
+        $this->assertSame('sencilla', $r['habitacion']['tipo']);
+        $this->assertNull($r['aviso']);
+        $this->assertSame(3, $r['desglose']['noches']);
+        $this->assertEquals(800, $r['desglose']['tarifa_por_noche']);
+        $this->assertEquals(0, $r['desglose']['recargo']);
+        $this->assertEquals(0, $r['desglose']['descuento']);
+        $this->assertEquals(2400, $r['desglose']['subtotal']);
+        $this->assertEquals(384, $r['desglose']['iva']);
+        $this->assertEquals(2784, $r['desglose']['total']);
+    }
+
+    public function test_uso_correcto_integra_temporada_alta_con_un_nino_en_playa(): void
+    {
+        // 2 adultos + 1 niño = 2.5 -> 3 personas: caben en doble (playa x 1.3 = 1560 por noche).
+        $r = $this->cotizador()->cotizar([
+            'ubicacion' => 'playa', 'entrada' => '2026-12-20', 'salida' => '2026-12-23',
+            'adultos' => 2, 'ninos' => 1, 'tipo' => 'doble',
+        ]);
+
+        $this->assertSame('doble', $r['habitacion']['tipo']);
+        $this->assertNull($r['aviso']);
+        $this->assertSame(3, $r['desglose']['noches']);
+        $this->assertEquals(1560, $r['desglose']['tarifa_por_noche']);
+        $this->assertEquals(1170, $r['desglose']['recargo']);
+        $this->assertEquals(5850, $r['desglose']['subtotal']);
+        $this->assertEquals(936, $r['desglose']['iva']);
+        $this->assertEquals(6786, $r['desglose']['total']);
+    }
+
+    public function test_uso_correcto_cambia_de_tipo_con_aviso_y_cobra_la_habitacion_asignada(): void
+    {
+        // P-105 (única familiar de playa) está ocupada del 10 al 15 de diciembre.
+        $r = $this->cotizador()->cotizar([
+            'ubicacion' => 'playa', 'entrada' => '2026-12-10', 'salida' => '2026-12-15',
+            'adultos' => 2, 'ninos' => 0, 'tipo' => 'familiar',
+        ]);
+
+        $this->assertSame('sencilla', $r['habitacion']['tipo']);
+        $this->assertStringContainsString('familiar', (string) $r['aviso']);
+        $this->assertSame(5, $r['desglose']['noches']);
+        $this->assertEquals(1040, $r['desglose']['tarifa_por_noche']);
+        $this->assertEquals(260, $r['desglose']['descuento']);
+        $this->assertEquals(4940, $r['desglose']['subtotal']);
+        $this->assertEqualsWithDelta(790.4, $r['desglose']['iva'], 0.001);
+        $this->assertEqualsWithDelta(5730.4, $r['desglose']['total'], 0.001);
+    }
+
+    private function cotizador(): ServicioCotizador
+    {
+        return new ServicioCotizador(new ServicioAsignacion, new ServicioPrecio);
     }
 }

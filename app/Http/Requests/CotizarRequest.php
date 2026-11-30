@@ -37,20 +37,37 @@ class CotizarRequest extends FormRequest
                 return;
             }
 
-            $adultos = (int) $this->input('adultos');
-            $ninos = (int) $this->input('ninos', 0);
+            $adultos = (int) $this->integer('adultos');
+            $ninos = (int) $this->integer('ninos', 0);
 
             if ($adultos + $ninos > 10) {
                 $validator->errors()->add('adultos', 'El total no puede superar 10 personas.');
             }
 
-            $entrada = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $this->input('entrada'));
-            $salida = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $this->input('salida'));
+            $entrada = DateTimeImmutable::createFromFormat('!Y-m-d', $this->string('entrada')->toString());
+            $salida = DateTimeImmutable::createFromFormat('!Y-m-d', $this->string('salida')->toString());
 
             if ($entrada !== false && $salida !== false && $entrada->diff($salida)->days > 30) {
                 $validator->errors()->add('salida', 'La estancia no puede superar 30 noches.');
             }
         });
+    }
+
+    /**
+     * @return array{ubicacion: string, entrada: string, salida: string, adultos: int, ninos: int, tipo: string|null}
+     */
+    public function datosCotizacion(): array
+    {
+        $tipo = $this->input('tipo');
+
+        return [
+            'ubicacion' => $this->string('ubicacion')->toString(),
+            'entrada' => $this->string('entrada')->toString(),
+            'salida' => $this->string('salida')->toString(),
+            'adultos' => $this->integer('adultos'),
+            'ninos' => $this->integer('ninos'),
+            'tipo' => is_string($tipo) && $tipo !== '' ? $tipo : null,
+        ];
     }
 
     protected function failedValidation(Validator $validator): never
