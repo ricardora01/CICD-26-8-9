@@ -509,12 +509,9 @@
                     "type": "github"
                 }
             ],
-<<<<<<< HEAD
-            "time": "2026-11-22T16:52:20+00:00"
-=======
+
             "time": "2026-11-22T16:52:20+00:00",
             "published-time": "2026-11-22T22:05:57+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "fruitcake/php-cors",
@@ -774,12 +771,9 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
-            "time": "2026-11-13T03:12:32+00:00"
-=======
+
             "time": "2026-11-22T16:48:13+00:00",
             "published-time": "2026-11-22T16:50:37+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "guzzlehttp/promises",
@@ -863,12 +857,8 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
-            "time": "2026-10-18T12:48:16+00:00"
-=======
             "time": "2026-11-21T03:48:02+00:00",
             "published-time": "2026-11-21T03:48:27+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "guzzlehttp/psr7",
@@ -989,12 +979,8 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
-            "time": "2026-11-13T03:03:24+00:00"
-=======
             "time": "2026-11-22T00:00:35+00:00",
             "published-time": "2026-11-22T00:01:04+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "guzzlehttp/uri-template",
@@ -1313,12 +1299,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-<<<<<<< HEAD
             "time": "2026-11-10T15:54:30+00:00"
-=======
-            "time": "2026-11-24T16:10:06+00:00",
-            "published-time": "2026-11-24T16:10:17+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "laravel/prompts",
@@ -1376,12 +1357,7 @@
             "support": {
                 "source": "https://github.com/laravel/prompts/tree/v0.3.28"
             },
-<<<<<<< HEAD
             "time": "2026-11-09T16:07:10+00:00"
-=======
-            "time": "2026-11-23T14:41:10+00:00",
-            "published-time": "2026-11-24T16:27:03+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "laravel/sanctum",
@@ -1445,12 +1421,7 @@
                 "issues": "https://github.com/laravel/sanctum/issues",
                 "source": "https://github.com/laravel/sanctum"
             },
-<<<<<<< HEAD
             "time": "2026-11-02T15:42:32+00:00"
-=======
-            "time": "2026-11-11T14:11:40+00:00",
-            "published-time": "2026-11-17T15:20:05+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "laravel/serializable-closure",
@@ -1579,12 +1550,7 @@
                 "issues": "https://github.com/laravel/tinker/issues",
                 "source": "https://github.com/laravel/tinker/tree/v3.2.0"
             },
-<<<<<<< HEAD
             "time": "2026-10-16T11:13:33+00:00"
-=======
-            "time": "2026-11-11T14:11:46+00:00",
-            "published-time": "2026-11-17T15:22:49+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "league/commonmark",
@@ -1691,12 +1657,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-10-31T13:35:37+00:00"
-=======
-            "time": "2026-11-26T14:08:53+00:00",
-            "published-time": "2026-11-26T14:12:37+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "league/config",
@@ -3558,12 +3519,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-04T07:07:11+00:00"
-=======
-            "time": "2026-11-24T15:59:55+00:00",
-            "published-time": "2026-11-25T09:31:15+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/css-selector",
@@ -4020,22 +3976,6 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
-            "time": "2026-11-02T10:58:30+00:00"
-        },
-        {
-            "name": "symfony/http-foundation",
-            "version": "v8.2.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/http-foundation.git",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1685f3e33f16f0114c3232f470da627090d9ce48",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48",
-=======
             "time": "2026-11-24T15:06:41+00:00",
             "published-time": "2026-11-25T09:29:36+00:00"
         },
@@ -4051,7 +3991,6 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/symfony/http-foundation/zipball/8061f6d6b6ec8fc5075b5f39c8ddca83110da9c6",
                 "reference": "8061f6d6b6ec8fc5075b5f39c8ddca83110da9c6",
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
                 "shasum": ""
             },
             "require": {
@@ -4100,11 +4039,7 @@
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
             "support": {
-<<<<<<< HEAD
                 "source": "https://github.com/symfony/http-foundation/tree/v8.2.0"
-=======
-                "source": "https://github.com/symfony/http-foundation/tree/v8.1.12"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
             },
             "funding": [
                 {
@@ -4124,7 +4059,6 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-27T14:09:33+00:00"
         },
         {
@@ -4139,23 +4073,6 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/symfony/http-kernel/zipball/0a15946e4a9f4670e32f3913b181b6acff02e9c4",
                 "reference": "0a15946e4a9f4670e32f3913b181b6acff02e9c4",
-=======
-            "time": "2026-11-24T18:01:43+00:00",
-            "published-time": "2026-11-25T09:30:44+00:00"
-        },
-        {
-            "name": "symfony/http-kernel",
-            "version": "v8.1.12",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/http-kernel.git",
-                "reference": "cd6146b67375122b050c25cfb1a49b6fe6fc4adb"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-kernel/zipball/cd6146b67375122b050c25cfb1a49b6fe6fc4adb",
-                "reference": "cd6146b67375122b050c25cfb1a49b6fe6fc4adb",
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
                 "shasum": ""
             },
             "require": {
@@ -4232,11 +4149,7 @@
             "description": "Provides a structured process for converting a Request into a Response",
             "homepage": "https://symfony.com",
             "support": {
-<<<<<<< HEAD
                 "source": "https://github.com/symfony/http-kernel/tree/v8.1.13"
-=======
-                "source": "https://github.com/symfony/http-kernel/tree/v8.1.12"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
             },
             "funding": [
                 {
@@ -4256,12 +4169,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-27T14:48:33+00:00"
-=======
-            "time": "2026-11-25T09:27:11+00:00",
-            "published-time": "2026-11-25T09:29:59+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/mailer",
@@ -4341,7 +4249,6 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-24T18:01:43+00:00"
         },
         {
@@ -4356,23 +4263,6 @@
                 "type": "zip",
                 "url": "https://api.github.com/repos/symfony/mime/zipball/e25af849162db5d5a8cfc54f26c9294546ddef50",
                 "reference": "e25af849162db5d5a8cfc54f26c9294546ddef50",
-=======
-            "time": "2026-11-24T18:01:43+00:00",
-            "published-time": "2026-11-25T09:30:34+00:00"
-        },
-        {
-            "name": "symfony/mime",
-            "version": "v8.1.12",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/symfony/mime.git",
-                "reference": "4bf4ecda5ac1f1db2e9a0793675d2fc69d7cc864"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mime/zipball/4bf4ecda5ac1f1db2e9a0793675d2fc69d7cc864",
-                "reference": "4bf4ecda5ac1f1db2e9a0793675d2fc69d7cc864",
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
                 "shasum": ""
             },
             "require": {
@@ -4432,11 +4322,7 @@
                 "mime-type"
             ],
             "support": {
-<<<<<<< HEAD
                 "source": "https://github.com/symfony/mime/tree/v8.2.0"
-=======
-                "source": "https://github.com/symfony/mime/tree/v8.1.12"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
             },
             "funding": [
                 {
@@ -4456,12 +4342,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-27T14:25:25+00:00"
-=======
-            "time": "2026-11-24T16:43:41+00:00",
-            "published-time": "2026-11-25T09:29:14+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -5605,12 +5486,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-10-25T14:40:25+00:00"
-=======
-            "time": "2026-11-23T09:20:57+00:00",
-            "published-time": "2026-11-25T09:29:08+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/routing",
@@ -5690,12 +5566,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-24T18:01:43+00:00"
-=======
-            "time": "2026-11-24T18:01:43+00:00",
-            "published-time": "2026-11-25T09:30:48+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/service-contracts",
@@ -5872,12 +5743,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-10-23T17:06:53+00:00"
-=======
-            "time": "2026-11-24T15:59:55+00:00",
-            "published-time": "2026-11-25T09:30:00+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/translation",
@@ -5970,12 +5836,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-01T22:27:46+00:00"
-=======
-            "time": "2026-11-24T16:43:41+00:00",
-            "published-time": "2026-11-25T09:29:38+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/translation-contracts",
@@ -6222,12 +6083,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-12T10:29:11+00:00"
-=======
-            "time": "2026-11-12T10:29:11+00:00",
-            "published-time": "2026-11-25T09:30:09+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "tijsverkoyen/css-to-inline-styles",
@@ -6366,12 +6222,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-10-25T16:26:19+00:00"
-=======
-            "time": "2026-11-23T00:53:11+00:00",
-            "published-time": "2026-11-23T00:53:39+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "voku/portable-ascii",
@@ -6603,12 +6454,7 @@
                     "type": "github"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-10-31T19:10:04+00:00"
-=======
-            "time": "2026-11-21T17:57:31+00:00",
-            "published-time": "2026-11-22T22:18:56+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "amphp/cache",
@@ -7484,12 +7330,7 @@
                     "type": "github"
                 }
             ],
-<<<<<<< HEAD
             "time": "2024-05-06T16:37:16+00:00"
-=======
-            "time": "2026-11-25T19:20:28+00:00",
-            "published-time": "2026-11-25T19:31:20+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "danog/advanced-json-rpc",
@@ -8392,12 +8233,7 @@
                 "issues": "https://github.com/laravel/pao/issues",
                 "source": "https://github.com/laravel/pao"
             },
-<<<<<<< HEAD
             "time": "2026-09-07T14:48:06+00:00"
-=======
-            "time": "2026-11-19T13:50:51+00:00",
-            "published-time": "2026-11-19T13:55:50+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "laravel/pint",
@@ -9254,12 +9090,7 @@
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
                 "source": "https://github.com/phpstan/phpdoc-parser/tree/2.4.2"
             },
-<<<<<<< HEAD
             "time": "2026-10-30T19:36:28+00:00"
-=======
-            "time": "2026-11-25T13:45:51+00:00",
-            "published-time": "2026-11-25T13:46:33+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "phpstan/phpstan",
@@ -9323,12 +9154,7 @@
                     "type": "github"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-03T12:14:22+00:00"
-=======
-            "time": "2026-11-19T10:31:11+00:00",
-            "published-time": "2026-11-19T10:31:27+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -9775,12 +9601,7 @@
                     "type": "other"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-13T11:09:06+00:00"
-=======
-            "time": "2026-11-19T12:16:09+00:00",
-            "published-time": "2026-11-19T12:17:59+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "psalm/plugin-laravel",
@@ -9944,12 +9765,7 @@
                 "issues": "https://github.com/revoltphp/event-loop/issues",
                 "source": "https://github.com/revoltphp/event-loop/tree/v1.1.0"
             },
-<<<<<<< HEAD
             "time": "2026-05-16T17:55:38+00:00"
-=======
-            "time": "2026-11-14T19:05:53+00:00",
-            "published-time": "2026-11-19T18:36:08+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "sebastian/cli-parser",
@@ -11073,12 +10889,7 @@
                     "type": "tidelift"
                 }
             ],
-<<<<<<< HEAD
             "time": "2026-11-04T08:39:20+00:00"
-=======
-            "time": "2026-11-24T15:59:55+00:00",
-            "published-time": "2026-11-25T09:29:32+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "symfony/polyfill-php83",
@@ -11326,12 +11137,7 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-<<<<<<< HEAD
             "time": "2026-11-11T21:00:48+00:00"
-=======
-            "time": "2026-11-23T22:03:02+00:00",
-            "published-time": "2026-11-24T00:41:08+00:00"
->>>>>>> 621e1f7b9faaa40c43ed7004a1cd04cb5e4bb6a7
         },
         {
             "name": "webmozart/assert",
