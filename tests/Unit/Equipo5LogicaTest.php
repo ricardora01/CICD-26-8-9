@@ -66,4 +66,58 @@ class Equipo5LogicaTest extends TestCase
         $this->assertSame(15.5885, $resultado['resultado']['area']);
         $this->assertSame(18.0, $resultado['resultado']['perimetro']);
     }
+
+    // Parte de Yahir - Pruebas unitarias del circulo
+
+    public function test_circulo_con_radio_uno(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'circulo',
+            'radio' => 1,
+        ]);
+
+        $this->assertSame(3.1416, $resultado['resultado']['area']);
+        $this->assertSame(6.2832, $resultado['resultado']['perimetro']);
+    }
+
+    public function test_circulo_con_radio_dos(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'circulo',
+            'radio' => 2,
+        ]);
+
+        $this->assertSame(12.5664, $resultado['resultado']['area']);
+        $this->assertSame(12.5664, $resultado['resultado']['perimetro']);
+    }
+
+    public function test_circulo_con_radio_decimal(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'circulo',
+            'radio' => 0.5,
+        ]);
+
+        $this->assertSame(0.7854, $resultado['resultado']['area']);
+        $this->assertSame(3.1416, $resultado['resultado']['perimetro']);
+    }
+
+    public function test_circulo_con_radio_minimo(): void
+    {
+        $controlador = new Equipo5Controller;
+
+        $resultado = $controlador->resolver([
+            'figura' => 'circulo',
+            'radio' => 0.1,
+        ]);
+
+        $this->assertSame(0.0314, $resultado['resultado']['area']);
+        $this->assertSame(0.6283, $resultado['resultado']['perimetro']);
+    }
 }
