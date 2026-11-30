@@ -111,4 +111,60 @@ class Equipo5ApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonPath('exito', false);
     }
+
+    // Parte de Alan - Pruebas funcionales de figuras tridimensionales
+
+    public function test_api_calcula_cubo(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'cubo',
+            'lado' => 2,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true)
+            ->assertJsonPath('figura', 'cubo')
+            ->assertJsonPath('resultado.volumen', 8)
+            ->assertJsonPath('resultado.area_superficial', 24);
+    }
+
+    public function test_api_calcula_esfera(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'esfera',
+            'radio' => 1,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true)
+            ->assertJsonPath('figura', 'esfera')
+            ->assertJsonPath('resultado.volumen', 4.1888)
+            ->assertJsonPath('resultado.area_superficial', 12.5664);
+    }
+
+    public function test_api_calcula_cilindro(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'cilindro',
+            'radio' => 2,
+            'altura' => 3,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true)
+            ->assertJsonPath('figura', 'cilindro')
+            ->assertJsonPath('resultado.volumen', 37.6991)
+            ->assertJsonPath('resultado.area_superficial', 62.8319);
+    }
+
+    public function test_api_calcula_cono(): void
+    {
+        $this->postJson($this->endpoint, [
+            'figura' => 'cono',
+            'radio' => 4,
+            'altura' => 3,
+        ])
+            ->assertOk()
+            ->assertJsonPath('exito', true)
+            ->assertJsonPath('figura', 'cono')
+            ->assertJsonPath('resultado.volumen', 50.2655)
+            ->assertJsonPath('resultado.area_superficial', 113.0973);
+    }
 }
