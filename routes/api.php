@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Equipo04Controller;
 use App\Http\Controllers\Equipo2Controller;
+use App\Http\Controllers\Equipo3Controller;
 use App\Http\Controllers\OperationsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,10 @@ Route::get('/generate-password', [
     'generate',
 ]);
 
+Route::post('/url-analysis', [
+    Equipo3Controller::class,
+    'analyze',
+]);
 Route::post('/equipo-4/cotizar', [
     Equipo04Controller::class,
     'cotizar',
