@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Equipo04Controller;
+use App\Http\Controllers\Equipo2Controller;
 use App\Http\Controllers\OperationsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,3 +19,6 @@ Route::post('/equipo-4/cotizar', [
     Equipo04Controller::class,
     'cotizar',
 ]);
+
+// Equipo 2 - Cotizador de envíos
+Route::post('/equipo-2/cotizar-envio', [Equipo2Controller::class, 'cotizarEnvio']);
