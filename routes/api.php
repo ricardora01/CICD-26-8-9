@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Equipo04Controller;
 use App\Http\Controllers\Equipo2Controller;
 use App\Http\Controllers\Equipo3Controller;
 use App\Http\Controllers\OperationsController;
@@ -19,5 +20,10 @@ Route::post('/url-analysis', [
     Equipo3Controller::class,
     'analyze',
 ]);
+Route::post('/equipo-4/cotizar', [
+    Equipo04Controller::class,
+    'cotizar',
+]);
+
 // Equipo 2 - Cotizador de envíos
 Route::post('/equipo-2/cotizar-envio', [Equipo2Controller::class, 'cotizarEnvio']);
