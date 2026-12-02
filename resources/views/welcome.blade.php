@@ -3,7 +3,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>{{ config('app.name', 'Laravel') }}</title>
 
     @fonts
@@ -2120,8 +2119,8 @@
         <div
             class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
             <p class="mt-6 lg:mt-10 text-[#706f6c] dark:text-[#A1A09A]">
-                Release Version: 1.0.5 <br>
-                Date: 01/12/2026
+                Release Version: 1.0.6 <br>
+                Date: 02/12/2026
             </p>
         </div>
         <div
