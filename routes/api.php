@@ -16,12 +16,10 @@ Route::get('/generate-password', [
     'generate',
 ]);
 
-<<<<<<< HEAD
 Route::post('/equipo-5/geometria/calcular', [
     Equipo5Controller::class,
     'calcular',
 ]);
-=======
 Route::post('/equipo-4/cotizar', [
     Equipo04Controller::class,
     'cotizar',
@@ -29,4 +27,3 @@ Route::post('/equipo-4/cotizar', [
 
 // Equipo 2 - Cotizador de envíos
 Route::post('/equipo-2/cotizar-envio', [Equipo2Controller::class, 'cotizarEnvio']);
->>>>>>> d180e43468cb0965631411acc023888809c324e1
