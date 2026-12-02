@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\Equipo5Controller;
 use App\Http\Controllers\Equipo04Controller;
 use App\Http\Controllers\Equipo2Controller;
+use App\Http\Controllers\Equipo5Controller;
 use App\Http\Controllers\OperationsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
